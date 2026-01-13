@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎯 Cờ Caro Pro - AI & Multiplayer</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎯</text></svg>">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            text-align: center;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .game-modes {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .mode-btn {
+            padding: 8px 16px;
+            border: 2px solid transparent;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 13px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mode-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .mode-btn:hover::before {
+            left: 100%;
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+            border-color: #2980b9;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .mode-btn:not(.active) {
+            background: #ecf0f1;
+            color: #7f8c8d;
+            border-color: #bdc3c7;
+        }
+
+        .mode-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        .difficulty-selector, .computer-selector {
+            display: none;
+            margin: 15px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .difficulty-selector {
+            border-left: 4px solid #e74c3c;
+        }
+
+        .computer-selector {
+            border-left: 4px solid #3498db;
+        }
+
+        .difficulty-selector.show, .computer-selector.show {
+            display: block;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .difficulty-btn {
+            padding: 6px 12px;
+            margin: 0 5px;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .difficulty-btn.easy { background: #2ecc71; color: white; }
+        .difficulty-btn.medium { background: #f39c12; color: white; }
+        .difficulty-btn.hard { background: #e74c3c; color: white; }
+        .difficulty-btn.active { transform: scale(1.1); box-shadow: 0 3px 10px rgba(0,0,0,0.3); }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .current-player {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .player-symbol {
+            font-size: 24px;
+            margin-left: 10px;
+        }
+
+        .score {
+            display: flex;
+            gap: 20px;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .score-item {
+            padding: 8px 15px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .board {
+            display: grid;
+            gap: 2px;
+            background: #8B4513;
+            padding: 15px;
+            border-radius: 15px;
+            margin: 20px auto;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .board.size-3 {
+            grid-template-columns: repeat(3, 1fr);
+            max-width: 300px;
+        }
+
+        .board.size-15 {
+            grid-template-columns: repeat(15, 1fr);
+            max-width: 600px;
+        }
+
+        .cell {
+            background: #DEB887;
+            border: 1px solid #8B4513;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            border-radius: 3px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cell::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 0.3s;
+        }
+
+        .cell:hover::before {
+            width: 100%;
+            height: 100%;
+        }
+
+        .board.size-3 .cell {
+            width: 90px;
+            height: 90px;
+            font-size: 36px;
+        }
+
+        .board.size-15 .cell {
+            width: 35px;
+            height: 35px;
+            font-size: 16px;
+        }
+
+        .cell:hover:not(:disabled) {
+            background: #F5DEB3;
+            transform: scale(1.05);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .cell.x {
+            background: linear-gradient(45deg, #FFE4E1, #FFC0CB);
+            color: #DC143C;
+            animation: placeX 0.3s ease-out;
+        }
+
+        .cell.o {
+            background: linear-gradient(45deg, #E0F6FF, #B0E0E6);
+            color: #1E90FF;
+            animation: placeO 0.3s ease-out;
+        }
+
+        .cell.winning {
+            animation: winningCell 1s ease-in-out infinite;
+        }
+
+        .cell.ai-thinking {
+            background: #fff3cd;
+            animation: thinking 1s ease-in-out infinite;
+        }
+
+        @keyframes placeX {
+            0% { transform: scale(0) rotate(180deg); }
+            50% { transform: scale(1.2) rotate(90deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+
+        @keyframes placeO {
+            0% { transform: scale(0); opacity: 0; }
+            50% { transform: scale(1.2); opacity: 0.7; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes winningCell {
+            0%, 100% { background: #FFD700; transform: scale(1); }
+            50% { background: #FFA500; transform: scale(1.1); }
+        }
+
+        @keyframes thinking {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        .cell:disabled {
+            cursor: not-allowed;
+        }
+
+        .game-status {
+            font-size: 20px;
+            font-weight: bold;
+            margin: 20px 0;
+            min-height: 30px;
+            color: #2c3e50;
+            position: relative;
+            padding: 10px;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+
+        .winner {
+            background: linear-gradient(45deg, #2ecc71, #27ae60);
+            color: white;
+            animation: winnerPulse 1s ease-in-out infinite;
+            box-shadow: 0 4px 20px rgba(46, 204, 113, 0.4);
+        }
+
+        .draw {
+            background: linear-gradient(45deg, #f39c12, #e67e22);
+            color: white;
+            animation: drawShake 0.5s ease-in-out;
+        }
+
+        .ai-turn {
+            background: linear-gradient(45deg, #9b59b6, #8e44ad);
+            color: white;
+            animation: aiThinking 1.5s ease-in-out infinite;
+        }
+
+        @keyframes winnerPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes drawShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        @keyframes aiThinking {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+
+        .stats-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin: 20px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #3498db;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+
+        .timer {
+            font-size: 18px;
+            font-weight: bold;
+            color: #e74c3c;
+            margin: 10px 0;
+        }
+
+        .sound-controls {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .sound-btn {
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.9);
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.3s;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .sound-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .sound-btn.muted {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 16px;
+        }
+
+        .btn-primary {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #219a52;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+
+        .btn-info {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-info:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .rules {
+            margin-top: 20px;
+            padding: 15px;
+            background: #ecf0f1;
+            border-radius: 10px;
+            font-size: 14px;
+            color: #7f8c8d;
+            text-align: left;
+        }
+
+        .rules h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .game-container {
+                padding: 20px;
+                margin: 10px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            .board.size-3 .cell {
+                width: 70px;
+                height: 70px;
+                font-size: 28px;
+            }
+
+            .board.size-15 .cell {
+                width: 25px;
+                height: 25px;
+                font-size: 12px;
+            }
+
+            .game-info {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .btn {
+                width: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="sound-controls">
+            <button class="sound-btn" id="sound-toggle" onclick="toggleSound()" title="Bật/Tắt âm thanh">🔊</button>
+            <button class="sound-btn" onclick="toggleFullscreen()" title="Toàn màn hình">⛶</button>
+        </div>
+
+        <h1>🎯 Cờ Caro Pro</h1>
+        
+        <div class="game-modes">
+            <button class="mode-btn active" onclick="setGameMode('classic')">🎮 Cổ Điển (3x3)</button>
+            <button class="mode-btn" onclick="setGameMode('gomoku')">🏆 Gomoku (15x15)</button>
+            <button class="mode-btn" onclick="setGameMode('computer')">🖥️ Chơi với Máy</button>
+            <button class="mode-btn" onclick="setGameMode('ai')">🤖 Chơi với AI</button>
+            <button class="mode-btn" onclick="setGameMode('online')">🌐 Online (Soon)</button>
+        </div>
+
+        <div class="difficulty-selector" id="difficulty-selector">
+            <strong>🎯 Chọn độ khó:</strong><br>
+            <button class="difficulty-btn easy active" onclick="setDifficulty('easy')">Dễ</button>
+            <button class="difficulty-btn medium" onclick="setDifficulty('medium')">Trung bình</button>
+            <button class="difficulty-btn hard" onclick="setDifficulty('hard')">Khó</button>
+        </div>
+
+        <div class="computer-selector" id="computer-selector">
+            <strong>🖥️ Chế độ máy:</strong><br>
+            <button class="difficulty-btn easy active" onclick="setComputerMode('random')">Ngẫu nhiên</button>
+            <button class="difficulty-btn medium" onclick="setComputerMode('defensive')">Phòng thủ</button>
+            <button class="difficulty-btn hard" onclick="setComputerMode('aggressive')">Tấn công</button>
+        </div>
+
+        <div class="game-info">
+            <div class="current-player">
+                Lượt của: <span id="current-player">X</span>
+                <span class="player-symbol" id="player-symbol">❌</span>
+            </div>
+            <div class="timer" id="timer">⏱️ 00:00</div>
+            <div class="score">
+                <div class="score-item">
+                    <span id="player1-label">X</span>: <span id="score-p1">0</span>
+                </div>
+                <div class="score-item">
+                    <span id="player2-label">O</span>: <span id="score-p2">0</span>
+                </div>
+                <div class="score-item">
+                    Hòa: <span id="score-draw">0</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-panel">
+            <div class="stat-item">
+                <div class="stat-value" id="total-games">0</div>
+                <div class="stat-label">Tổng ván</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="win-rate">0%</div>
+                <div class="stat-label">Tỷ lệ thắng</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="avg-time">0s</div>
+                <div class="stat-label">Thời gian TB</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="streak">0</div>
+                <div class="stat-label">Chuỗi thắng</div>
+            </div>
+        </div>
+
+        <div class="board size-3" id="game-board">
+            <!-- Bàn cờ sẽ được tạo bằng JavaScript -->
+        </div>
+
+        <div class="game-status" id="game-status">
+            Chọn ô để bắt đầu chơi!
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-primary" onclick="resetGame()">🔄 Ván Mới</button>
+            <button class="btn btn-secondary" onclick="resetScore()">🗑️ Reset Điểm</button>
+            <button class="btn btn-info" onclick="toggleRules()">📋 Luật Chơi</button>
+            <button class="btn btn-info" onclick="undoMove()" id="undo-btn" style="display: none;">↶ Hoàn tác</button>
+            <button class="btn btn-info" onclick="getHint()" id="hint-btn" style="display: none;">💡 Gợi ý</button>
+        </div>
+
+        <div class="rules" id="rules" style="display: none;">
+            <h3>📖 Luật chơi:</h3>
+            <p><strong>🎮 Cờ Caro Cổ Điển (3x3):</strong> Người đầu tiên có 3 quân liên tiếp sẽ thắng.</p>
+            <p><strong>🏆 Gomoku (15x15):</strong> Người đầu tiên có 5 quân liên tiếp sẽ thắng.</p>
+            <p><strong>🖥️ Chơi với Máy:</strong> 3 chế độ - Ngẫu nhiên, Phòng thủ, Tấn công.</p>
+            <p><strong>🤖 Chơi với AI:</strong> Thử thách bản thân với AI thông minh 3 mức độ khó.</p>
+            <p><strong>⌨️ Phím tắt:</strong> R (reset), H (help), U (undo), Space (hint), S (sound), F (fullscreen)</p>
+            <p><strong>🎯 Mẹo:</strong> Trong Gomoku, hãy tạo nhiều hướng tấn công cùng lúc!</p>
+        </div>
+    </div>
+
+    <script>
+        // Cấu hình game nâng cao
+        let gameMode = 'classic';
+        let boardSize = 3;
+        let winLength = 3;
+        let board = [];
+        let currentPlayer = 'X';
+        let gameActive = true;
+        let isAIMode = false;
+        let isComputerMode = false;
+        let aiDifficulty = 'easy';
+        let computerMode = 'random';
+        let moveHistory = [];
+        let gameStartTime = null;
+        let gameTimer = null;
+        let soundEnabled = true;
+        
+        // Thống kê game
+        let gameStats = {
+            totalGames: 0,
+            wins: { p1: 0, p2: 0, draw: 0 },
+            totalTime: 0,
+            currentStreak: 0,
+            bestStreak: 0
+        };
+
+        // Âm thanh game
+        const sounds = {
+            move: () => playTone(800, 100),
+            win: () => playTone(1000, 300),
+            draw: () => playTone(600, 200),
+            error: () => playTone(300, 150)
+        };
+
+        // Tạo âm thanh
+        function playTone(frequency, duration) {
+            if (!soundEnabled) return;
+            
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = frequency;
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration / 1000);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration / 1000);
+        }
+
+        // Toggle âm thanh
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('sound-toggle');
+            btn.textContent = soundEnabled ? '🔊' : '🔇';
+            btn.classList.toggle('muted', !soundEnabled);
+        }
+
+        // Toggle toàn màn hình
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        // Khởi tạo game
+        function initGame() {
+            loadGameStats();
+            loadScores();
+            resetGame();
+            updateStatsDisplay();
+        }
+
+        // Thiết lập chế độ game
+        function setGameMode(mode) {
+            console.log('Setting game mode:', mode); // Debug log
+            gameMode = mode;
+            
+            // Cập nhật UI
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Hiển thị/ẩn selectors
+            const difficultySelector = document.getElementById('difficulty-selector');
+            const computerSelector = document.getElementById('computer-selector');
+            const undoBtn = document.getElementById('undo-btn');
+            const hintBtn = document.getElementById('hint-btn');
+            
+            console.log('Computer selector element:', computerSelector); // Debug log
+            
+            // Reset modes
+            isAIMode = false;
+            isComputerMode = false;
+            difficultySelector.classList.remove('show');
+            computerSelector.classList.remove('show');
+            undoBtn.style.display = 'none';
+            hintBtn.style.display = 'none';
+            
+            if (mode === 'ai') {
+                console.log('Showing AI difficulty selector'); // Debug log
+                difficultySelector.classList.add('show');
+                undoBtn.style.display = 'inline-block';
+                hintBtn.style.display = 'inline-block';
+                isAIMode = true;
+            } else if (mode === 'computer') {
+                console.log('Showing computer selector'); // Debug log
+                computerSelector.classList.add('show');
+                undoBtn.style.display = 'inline-block';
+                isComputerMode = true;
+                console.log('Computer selector classes:', computerSelector.className); // Debug log
+            }
+
+            if (mode === 'classic' || mode === 'ai' || mode === 'computer') {
+                boardSize = 3;
+                winLength = 3;
+                document.getElementById('player1-label').textContent = 'Người';
+                if (mode === 'ai') {
+                    document.getElementById('player2-label').textContent = 'AI';
+                } else if (mode === 'computer') {
+                    document.getElementById('player2-label').textContent = 'Máy';
+                } else {
+                    document.getElementById('player2-label').textContent = 'Người 2';
+                }
+            } else if (mode === 'gomoku') {
+                boardSize = 15;
+                winLength = 5;
+                document.getElementById('player1-label').textContent = '●';
+                document.getElementById('player2-label').textContent = '○';
+            } else if (mode === 'online') {
+                alert('🚧 Tính năng Online đang phát triển! Vui lòng chờ phiên bản tiếp theo.');
+                return;
+            }
+
+            resetGame();
+        }
+
+        // Thiết lập độ khó AI
+        function setDifficulty(difficulty) {
+            aiDifficulty = difficulty;
+            document.querySelectorAll('#difficulty-selector .difficulty-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // Thiết lập chế độ máy
+        function setComputerMode(mode) {
+            computerMode = mode;
+            document.querySelectorAll('#computer-selector .difficulty-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // Khởi tạo bàn cờ
+        function initBoard() {
+            board = [];
+            for (let i = 0; i < boardSize; i++) {
+                board[i] = [];
+                for (let j = 0; j < boardSize; j++) {
+                    board[i][j] = '';
+                }
+            }
+            moveHistory = [];
+        }
+
+        // Tạo giao diện bàn cờ
+        function createBoard() {
+            const boardElement = document.getElementById('game-board');
+            boardElement.innerHTML = '';
+            boardElement.className = `board size-${boardSize}`;
+
+            for (let i = 0; i < boardSize; i++) {
+                for (let j = 0; j < boardSize; j++) {
+                    const cell = document.createElement('button');
+                    cell.className = 'cell';
+                    cell.onclick = () => makeMove(i, j);
+                    cell.id = `cell-${i}-${j}`;
+                    boardElement.appendChild(cell);
+                }
+            }
+        }
+
+        // Bắt đầu timer
+        function startTimer() {
+            gameStartTime = Date.now();
+            gameTimer = setInterval(updateTimer, 1000);
+        }
+
+        // Cập nhật timer
+        function updateTimer() {
+            if (!gameStartTime) return;
+            const elapsed = Math.floor((Date.now() - gameStartTime) / 1000);
+            const minutes = Math.floor(elapsed / 60);
+            const seconds = elapsed % 60;
+            document.getElementById('timer').textContent = 
+                `⏱️ ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Dừng timer
+        function stopTimer() {
+            if (gameTimer) {
+                clearInterval(gameTimer);
+                gameTimer = null;
+            }
+        }
+
+        // Thực hiện nước đi
+        function makeMove(row, col, isAI = false) {
+            if (!gameActive || board[row][col] !== '') {
+                if (!isAI) sounds.error();
+                return false;
+            }
+
+            // Lưu nước đi vào lịch sử
+            moveHistory.push({ row, col, player: currentPlayer });
+
+            board[row][col] = currentPlayer;
+            updateCell(row, col);
+            
+            if (!isAI) sounds.move();
+
+            if (checkWin(row, col)) {
+                handleWin();
+                return true;
+            } else if (isBoardFull()) {
+                handleDraw();
+                return true;
+            } else {
+                switchPlayer();
+                
+                // AI/Computer turn
+                if ((isAIMode || isComputerMode) && currentPlayer === 'O' && gameActive) {
+                    if (isAIMode) {
+                        setTimeout(() => makeAIMove(), 500);
+                    } else if (isComputerMode) {
+                        setTimeout(() => makeComputerMove(), 300);
+                    }
+                }
+                return true;
+            }
+        }
+
+        // AI thực hiện nước đi
+        function makeAIMove() {
+            if (!gameActive) return;
+
+            // Hiển thị AI đang suy nghĩ
+            document.getElementById('game-status').textContent = '🤖 AI đang suy nghĩ...';
+            document.getElementById('game-status').className = 'game-status ai-turn';
+
+            // Tìm nước đi tốt nhất
+            const move = getBestMove();
+            if (move) {
+                setTimeout(() => {
+                    makeMove(move.row, move.col, true);
+                }, Math.random() * 1000 + 500); // Random delay để tự nhiên hơn
+            }
+        }
+
+        // Computer thực hiện nước đi
+        function makeComputerMove() {
+            if (!gameActive) return;
+
+            // Hiển thị Computer đang suy nghĩ
+            document.getElementById('game-status').textContent = '🖥️ Máy đang suy nghĩ...';
+            document.getElementById('game-status').className = 'game-status ai-turn';
+
+            // Tìm nước đi theo chế độ
+            const move = getComputerMove();
+            if (move) {
+                setTimeout(() => {
+                    makeMove(move.row, move.col, true);
+                }, Math.random() * 800 + 200);
+            }
+        }
+
+        // Thuật toán Computer (đơn giản hơn AI)
+        function getComputerMove() {
+            const availableMoves = [];
+            
+            // Tìm tất cả nước đi có thể
+            for (let i = 0; i < boardSize; i++) {
+                for (let j = 0; j < boardSize; j++) {
+                    if (board[i][j] === '') {
+                        availableMoves.push({ row: i, col: j });
+                    }
+                }
+            }
+
+            if (availableMoves.length === 0) return null;
+
+            // Chế độ ngẫu nhiên
+            if (computerMode === 'random') {
+                return availableMoves[Math.floor(Math.random() * availableMoves.length)];
+            }
+
+            // Chế độ phòng thủ - ưu tiên chặn người chơi
+            if (computerMode === 'defensive') {
+                // Kiểm tra xem người chơi có thể thắng không
+                for (const move of availableMoves) {
+                    board[move.row][move.col] = 'X';
+                    if (checkWinFromPosition(move.row, move.col, 'X')) {
+                        board[move.row][move.col] = '';
+                        return move; // Chặn người chơi
+                    }
+                    board[move.row][move.col] = '';
+                }
+                
+                // Nếu không có nước đi cần chặn, chọn ngẫu nhiên
+                return availableMoves[Math.floor(Math.random() * availableMoves.length)];
+            }
+
+            // Chế độ tấn công - ưu tiên thắng trước, sau đó chặn
+            if (computerMode === 'aggressive') {
+                // Kiểm tra xem máy có thể thắng không
+                for (const move of availableMoves) {
+                    board[move.row][move.col] = 'O';
+                    if (checkWinFromPosition(move.row, move.col, 'O')) {
+                        board[move.row][move.col] = '';
+                        return move; // Thắng ngay
+                    }
+                    board[move.row][move.col] = '';
+                }
+
+                // Kiểm tra xem người chơi có thể thắng không
+                for (const move of availableMoves) {
+                    board[move.row][move.col] = 'X';
+                    if (checkWinFromPosition(move.row, move.col, 'X')) {
+                        board[move.row][move.col] = '';
+                        return move; // Chặn người chơi
+                    }
+                    board[move.row][move.col] = '';
+                }
+
+                // Ưu tiên ô trung tâm (nếu là bàn 3x3)
+                if (boardSize === 3 && board[1][1] === '') {
+                    return { row: 1, col: 1 };
+                }
+
+                // Ưu tiên các góc
+                const corners = [
+                    { row: 0, col: 0 }, { row: 0, col: boardSize - 1 },
+                    { row: boardSize - 1, col: 0 }, { row: boardSize - 1, col: boardSize - 1 }
+                ];
+                
+                for (const corner of corners) {
+                    if (board[corner.row][corner.col] === '') {
+                        return corner;
+                    }
+                }
+
+                // Nếu không có nước đi đặc biệt, chọn ngẫu nhiên
+                return availableMoves[Math.floor(Math.random() * availableMoves.length)];
+            }
+
+            return availableMoves[0];
+        }
+
+        // Thuật toán AI
+        function getBestMove() {
+            const availableMoves = [];
+            
+            // Tìm tất cả nước đi có thể
+            for (let i = 0; i < boardSize; i++) {
+                for (let j = 0; j < boardSize; j++) {
+                    if (board[i][j] === '') {
+                        availableMoves.push({ row: i, col: j });
+                    }
+                }
+            }
+
+            if (availableMoves.length === 0) return null;
+
+            // Độ khó Easy: Random
+            if (aiDifficulty === 'easy') {
+                return availableMoves[Math.floor(Math.random() * availableMoves.length)];
+            }
+
+            // Độ khó Medium và Hard: Minimax
+            let bestMove = null;
+            let bestScore = -Infinity;
+
+            for (const move of availableMoves) {
+                board[move.row][move.col] = 'O';
+                const score = minimax(0, false, -Infinity, Infinity);
+                board[move.row][move.col] = '';
+
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestMove = move;
+                }
+            }
+
+            // Độ khó Medium: Thỉnh thoảng chọn nước đi không tối ưu
+            if (aiDifficulty === 'medium' && Math.random() < 0.3) {
+                return availableMoves[Math.floor(Math.random() * availableMoves.length)];
+            }
+
+            return bestMove || availableMoves[0];
+        }
+
+        // Thuật toán Minimax
+        function minimax(depth, isMaximizing, alpha, beta) {
+            const winner = checkGameEnd();
+            
+            if (winner === 'O') return 10 - depth;
+            if (winner === 'X') return depth - 10;
+            if (winner === 'draw') return 0;
+            if (depth >= 6) return 0; // Giới hạn độ sâu
+
+            if (isMaximizing) {
+                let maxScore = -Infinity;
+                for (let i = 0; i < boardSize; i++) {
+                    for (let j = 0; j < boardSize; j++) {
+                        if (board[i][j] === '') {
+                            board[i][j] = 'O';
+                            const score = minimax(depth + 1, false, alpha, beta);
+                            board[i][j] = '';
+                            maxScore = Math.max(score, maxScore);
+                            alpha = Math.max(alpha, score);
+                            if (beta <= alpha) break;
+                        }
+                    }
+                }
+                return maxScore;
+            } else {
+                let minScore = Infinity;
+                for (let i = 0; i < boardSize; i++) {
+                    for (let j = 0; j < boardSize; j++) {
+                        if (board[i][j] === '') {
+                            board[i][j] = 'X';
+                            const score = minimax(depth + 1, true, alpha, beta);
+                            board[i][j] = '';
+                            minScore = Math.min(score, minScore);
+                            beta = Math.min(beta, score);
+                            if (beta <= alpha) break;
+                        }
+                    }
+                }
+                return minScore;
+            }
+        }
+
+        // Kiểm tra kết thúc game cho AI
+        function checkGameEnd() {
+            // Kiểm tra thắng
+            for (let i = 0; i < boardSize; i++) {
+                for (let j = 0; j < boardSize; j++) {
+                    if (board[i][j] !== '') {
+                        if (checkWinFromPosition(i, j, board[i][j])) {
+                            return board[i][j];
+                        }
+                    }
+                }
+            }
+            
+            // Kiểm tra hòa
+            if (isBoardFull()) return 'draw';
+            
+            return null;
+        }
+
+        // Kiểm tra thắng từ vị trí cụ thể
+        function checkWinFromPosition(row, col, player) {
+            const directions = [[0, 1], [1, 0], [1, 1], [1, -1]];
+
+            for (let [dx, dy] of directions) {
+                let count = 1;
+                
+                for (let i = 1; i < winLength; i++) {
+                    const newRow = row + dx * i;
+                    const newCol = col + dy * i;
+                    if (isValidPosition(newRow, newCol) && board[newRow][newCol] === player) {
+                        count++;
+                    } else break;
+                }
+                
+                for (let i = 1; i < winLength; i++) {
+                    const newRow = row - dx * i;
+                    const newCol = col - dy * i;
+                    if (isValidPosition(newRow, newCol) && board[newRow][newCol] === player) {
+                        count++;
+                    } else break;
+                }
+                
+                if (count >= winLength) return true;
+            }
+            return false;
+        }
+
+        // Hoàn tác nước đi
+        function undoMove() {
+            if (moveHistory.length === 0 || !gameActive) return;
+
+            // Hoàn tác nước đi của người chơi
+            const lastMove = moveHistory.pop();
+            board[lastMove.row][lastMove.col] = '';
+            document.getElementById(`cell-${lastMove.row}-${lastMove.col}`).textContent = '';
+            document.getElementById(`cell-${lastMove.row}-${lastMove.col}`).className = 'cell';
+
+            // Nếu là AI/Computer mode, hoàn tác thêm nước đi của AI/Computer
+            if ((isAIMode || isComputerMode) && moveHistory.length > 0) {
+                const opponentMove = moveHistory.pop();
+                board[opponentMove.row][opponentMove.col] = '';
+                document.getElementById(`cell-${opponentMove.row}-${opponentMove.col}`).textContent = '';
+                document.getElementById(`cell-${opponentMove.row}-${opponentMove.col}`).className = 'cell';
+            }
+
+            currentPlayer = 'X';
+            updateCurrentPlayerDisplay();
+            document.getElementById('game-status').textContent = `Cần ${winLength} quân liên tiếp để thắng!`;
+            document.getElementById('game-status').className = 'game-status';
+        }
+
+        // Gợi ý nước đi
+        function getHint() {
+            if (!gameActive || currentPlayer !== 'X') return;
+
+            let move;
+            if (isAIMode) {
+                move = getBestMove();
+            } else if (isComputerMode) {
+                move = getComputerMove();
+            } else {
+                return;
+            }
+
+            if (move) {
+                const cell = document.getElementById(`cell-${move.row}-${move.col}`);
+                cell.style.background = '#FFD700';
+                cell.style.animation = 'thinking 0.5s ease-in-out 3';
+                
+                setTimeout(() => {
+                    cell.style.background = '';
+                    cell.style.animation = '';
+                }, 1500);
+            }
+        }
+
+        // Cập nhật ô cờ
+        function updateCell(row, col) {
+            const cell = document.getElementById(`cell-${row}-${col}`);
+            let symbol, className;
+
+            if (gameMode === 'classic' || gameMode === 'ai') {
+                symbol = currentPlayer;
+                className = currentPlayer.toLowerCase();
+            } else {
+                symbol = currentPlayer === 'X' ? '●' : '○';
+                className = currentPlayer === 'X' ? 'x' : 'o';
+            }
+
+            cell.textContent = symbol;
+            cell.className = `cell ${className}`;
+            cell.disabled = true;
+        }
+
+        // Chuyển người chơi
+        function switchPlayer() {
+            currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+            updateCurrentPlayerDisplay();
+        }
+
+        // Cập nhật hiển thị người chơi hiện tại
+        function updateCurrentPlayerDisplay() {
+            const playerElement = document.getElementById('current-player');
+            const symbolElement = document.getElementById('player-symbol');
+
+            if (gameMode === 'classic' || gameMode === 'ai' || gameMode === 'computer') {
+                if (isAIMode && currentPlayer === 'O') {
+                    playerElement.textContent = 'AI';
+                } else if (isComputerMode && currentPlayer === 'O') {
+                    playerElement.textContent = 'Máy';
+                } else {
+                    playerElement.textContent = currentPlayer;
+                }
+                symbolElement.textContent = currentPlayer === 'X' ? '❌' : '⭕';
+            } else {
+                const symbol = currentPlayer === 'X' ? '●' : '○';
+                playerElement.textContent = symbol;
+                symbolElement.textContent = currentPlayer === 'X' ? '⚫' : '⚪';
+            }
+
+            symbolElement.style.color = currentPlayer === 'X' ? '#DC143C' : '#1E90FF';
+        }
+
+        // Kiểm tra thắng
+        function checkWin(row, col) {
+            return checkWinFromPosition(row, col, currentPlayer);
+        }
+
+        // Kiểm tra vị trí hợp lệ
+        function isValidPosition(row, col) {
+            return row >= 0 && row < boardSize && col >= 0 && col < boardSize;
+        }
+
+        // Kiểm tra bàn cờ đầy
+        function isBoardFull() {
+            for (let i = 0; i < boardSize; i++) {
+                for (let j = 0; j < boardSize; j++) {
+                    if (board[i][j] === '') {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+
+        // Xử lý thắng
+        function handleWin() {
+            gameActive = false;
+            stopTimer();
+            
+            const winner = (gameMode === 'classic' || gameMode === 'ai' || gameMode === 'computer') ? 
+                (isAIMode && currentPlayer === 'O' ? 'AI' : 
+                 isComputerMode && currentPlayer === 'O' ? 'Máy' : currentPlayer) : 
+                (currentPlayer === 'X' ? '●' : '○');
+                
+            document.getElementById('game-status').textContent = `🎉 ${winner} thắng!`;
+            document.getElementById('game-status').className = 'game-status winner';
+            
+            // Highlight winning cells
+            highlightWinningCells();
+            
+            // Cập nhật điểm số và thống kê
+            if (currentPlayer === 'X') {
+                gameStats.wins.p1++;
+                gameStats.currentStreak++;
+            } else {
+                gameStats.wins.p2++;
+                gameStats.currentStreak = 0;
+            }
+            
+            gameStats.bestStreak = Math.max(gameStats.bestStreak, gameStats.currentStreak);
+            updateGameStats();
+            sounds.win();
+            disableAllCells();
+        }
+
+        // Highlight các ô thắng
+        function highlightWinningCells() {
+            // Tìm và highlight các ô tạo thành chuỗi thắng
+            for (let i = 0; i < boardSize; i++) {
+                for (let j = 0; j < boardSize; j++) {
+                    if (board[i][j] === currentPlayer) {
+                        const winningCells = getWinningCells(i, j);
+                        if (winningCells.length >= winLength) {
+                            winningCells.forEach(([row, col]) => {
+                                document.getElementById(`cell-${row}-${col}`).classList.add('winning');
+                            });
+                            return;
+                        }
+                    }
+                }
+            }
+        }
+
+        // Lấy các ô tạo thành chuỗi thắng
+        function getWinningCells(row, col) {
+            const directions = [[0, 1], [1, 0], [1, 1], [1, -1]];
+            
+            for (let [dx, dy] of directions) {
+                const cells = [[row, col]];
+                
+                // Tìm về phía trước
+                for (let i = 1; i < winLength; i++) {
+                    const newRow = row + dx * i;
+                    const newCol = col + dy * i;
+                    if (isValidPosition(newRow, newCol) && board[newRow][newCol] === currentPlayer) {
+                        cells.push([newRow, newCol]);
+                    } else break;
+                }
+                
+                // Tìm về phía sau
+                for (let i = 1; i < winLength; i++) {
+                    const newRow = row - dx * i;
+                    const newCol = col - dy * i;
+                    if (isValidPosition(newRow, newCol) && board[newRow][newCol] === currentPlayer) {
+                        cells.unshift([newRow, newCol]);
+                    } else break;
+                }
+                
+                if (cells.length >= winLength) {
+                    return cells.slice(0, winLength);
+                }
+            }
+            return [];
+        }
+
+        // Xử lý hòa
+        function handleDraw() {
+            gameActive = false;
+            stopTimer();
+            document.getElementById('game-status').textContent = '🤝 Hòa!';
+            document.getElementById('game-status').className = 'game-status draw';
+            gameStats.wins.draw++;
+            gameStats.currentStreak = 0;
+            updateGameStats();
+            sounds.draw();
+        }
+
+        // Vô hiệu hóa tất cả ô
+        function disableAllCells() {
+            document.querySelectorAll('.cell').forEach(cell => {
+                cell.disabled = true;
+            });
+        }
+
+        // Reset game
+        function resetGame() {
+            initBoard();
+            createBoard();
+            currentPlayer = 'X';
+            gameActive = true;
+            stopTimer();
+            startTimer();
+            updateCurrentPlayerDisplay();
+            document.getElementById('game-status').textContent = `Cần ${winLength} quân liên tiếp để thắng!`;
+            document.getElementById('game-status').className = 'game-status';
+        }
+
+        // Cập nhật thống kê game
+        function updateGameStats() {
+            gameStats.totalGames++;
+            if (gameStartTime) {
+                gameStats.totalTime += Math.floor((Date.now() - gameStartTime) / 1000);
+            }
+            updateStatsDisplay();
+            saveGameStats();
+        }
+
+        // Cập nhật hiển thị thống kê
+        function updateStatsDisplay() {
+            document.getElementById('total-games').textContent = gameStats.totalGames;
+            
+            const winRate = gameStats.totalGames > 0 ? 
+                Math.round((gameStats.wins.p1 / gameStats.totalGames) * 100) : 0;
+            document.getElementById('win-rate').textContent = winRate + '%';
+            
+            const avgTime = gameStats.totalGames > 0 ? 
+                Math.round(gameStats.totalTime / gameStats.totalGames) : 0;
+            document.getElementById('avg-time').textContent = avgTime + 's';
+            
+            document.getElementById('streak').textContent = gameStats.currentStreak;
+        }
+
+        // Cập nhật điểm số
+        function updateScores() {
+            document.getElementById('score-p1').textContent = gameStats.wins.p1;
+            document.getElementById('score-p2').textContent = gameStats.wins.p2;
+            document.getElementById('score-draw').textContent = gameStats.wins.draw;
+            saveScores();
+        }
+
+        // Reset điểm số
+        function resetScore() {
+            if (confirm('🗑️ Bạn có chắc muốn reset tất cả điểm số và thống kê?')) {
+                gameStats = {
+                    totalGames: 0,
+                    wins: { p1: 0, p2: 0, draw: 0 },
+                    totalTime: 0,
+                    currentStreak: 0,
+                    bestStreak: 0
+                };
+                updateScores();
+                updateStatsDisplay();
+                saveGameStats();
+            }
+        }
+
+        // Lưu điểm số
+        function saveScores() {
+            try {
+                localStorage.setItem('caroScores', JSON.stringify(gameStats.wins));
+            } catch (e) {
+                console.log('Không thể lưu điểm số');
+            }
+        }
+
+        // Load điểm số
+        function loadScores() {
+            try {
+                const savedScores = localStorage.getItem('caroScores');
+                if (savedScores) {
+                    gameStats.wins = JSON.parse(savedScores);
+                }
+            } catch (e) {
+                console.log('Không thể load điểm số');
+            }
+            updateScores();
+        }
+
+        // Lưu thống kê game
+        function saveGameStats() {
+            try {
+                localStorage.setItem('caroGameStats', JSON.stringify(gameStats));
+            } catch (e) {
+                console.log('Không thể lưu thống kê');
+            }
+        }
+
+        // Load thống kê game
+        function loadGameStats() {
+            try {
+                const savedStats = localStorage.getItem('caroGameStats');
+                if (savedStats) {
+                    gameStats = JSON.parse(savedStats);
+                }
+            } catch (e) {
+                console.log('Không thể load thống kê');
+            }
+        }
+
+        // Toggle luật chơi
+        function toggleRules() {
+            const rules = document.getElementById('rules');
+            rules.style.display = rules.style.display === 'none' ? 'block' : 'none';
+        }
+
+        // Khởi tạo khi load trang
+        window.onload = function() {
+            initGame();
+        };
+
+        // Keyboard shortcuts nâng cao
+        document.addEventListener('keydown', function(e) {
+            switch(e.key.toLowerCase()) {
+                case 'r':
+                    resetGame();
+                    break;
+                case 'h':
+                    toggleRules();
+                    break;
+                case 'u':
+                    if (isAIMode) undoMove();
+                    break;
+                case ' ':
+                    e.preventDefault();
+                    if (isAIMode) getHint();
+                    break;
+                case 's':
+                    toggleSound();
+                    break;
+                case 'f':
+                    toggleFullscreen();
+                    break;
+            }
+        });
+
+        // Ngăn context menu trên mobile
+        document.addEventListener('contextmenu', e => e.preventDefault());
+        
+        // Ngăn zoom trên mobile
+        document.addEventListener('touchstart', function(e) {
+            if (e.touches.length > 1) {
+                e.preventDefault();
+            }
+        });
+    </script>
+    </script>
+</body>
+</html>

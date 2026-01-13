@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎯 Cờ Caro - Chơi với Máy</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: inline-block;
+            margin: 20px;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .mode-buttons {
+            margin: 20px 0;
+        }
+        
+        .mode-btn {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .mode-btn.active {
+            background: #3498db;
+            color: white;
+            transform: scale(1.05);
+        }
+        
+        .mode-btn:not(.active) {
+            background: #ecf0f1;
+            color: #7f8c8d;
+        }
+        
+        .computer-options {
+            display: none;
+            margin: 20px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .computer-options.show {
+            display: block;
+        }
+        
+        .difficulty-btn {
+            padding: 8px 15px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .difficulty-btn.easy { background: #2ecc71; color: white; }
+        .difficulty-btn.medium { background: #f39c12; color: white; }
+        .difficulty-btn.hard { background: #e74c3c; color: white; }
+        .difficulty-btn.active { transform: scale(1.1); }
+        
+        .game-info {
+            margin: 20px 0;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+            max-width: 300px;
+            margin: 20px auto;
+            background: #8B4513;
+            padding: 10px;
+            border-radius: 10px;
+        }
+        
+        .cell {
+            width: 90px;
+            height: 90px;
+            background: #DEB887;
+            border: 1px solid #8B4513;
+            font-size: 36px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 5px;
+            transition: all 0.2s;
+        }
+        
+        .cell:hover:not(:disabled) {
+            background: #F5DEB3;
+            transform: scale(1.05);
+        }
+        
+        .cell.x {
+            background: #FFE4E1;
+            color: #DC143C;
+        }
+        
+        .cell.o {
+            background: #E0F6FF;
+            color: #1E90FF;
+        }
+        
+        .status {
+            font-size: 20px;
+            font-weight: bold;
+            margin: 20px 0;
+            min-height: 30px;
+            color: #333;
+        }
+        
+        .winner {
+            color: #27ae60;
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .controls {
+            margin: 20px 0;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            margin: 5px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #219a52;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Cờ Caro - Chơi với Máy</h1>
+        
+        <div class="mode-buttons">
+            <button class="mode-btn" onclick="setMode('human')">👥 2 Người</button>
+            <button class="mode-btn active" onclick="setMode('computer')">🖥️ Chơi với Máy</button>
+        </div>
+        
+        <div class="computer-options show" id="computer-options">
+            <strong>🖥️ Chọn độ khó máy:</strong><br><br>
+            <button class="difficulty-btn easy active" onclick="setDifficulty('easy')">🎲 Ngẫu nhiên</button>
+            <button class="difficulty-btn medium" onclick="setDifficulty('medium')">🛡️ Phòng thủ</button>
+            <button class="difficulty-btn hard" onclick="setDifficulty('hard')">⚔️ Tấn công</button>
+        </div>
+        
+        <div class="game-info">
+            <div>Lượt của: <span id="current-player">X (Người chơi)</span></div>
+            <div>Điểm số - Người: <span id="score-human">0</span> | Máy: <span id="score-computer">0</span> | Hòa: <span id="score-draw">0</span></div>
+        </div>
+        
+        <div class="board" id="board">
+            <!-- 9 ô sẽ được tạo bằng JavaScript -->
+        </div>
+        
+        <div class="status" id="status">Chọn ô để bắt đầu chơi!</div>
+        
+        <div class="controls">
+            <button class="btn btn-primary" onclick="resetGame()">🔄 Ván mới</button>
+            <button class="btn btn-secondary" onclick="resetScore()">🗑️ Reset điểm</button>
+        </div>
+    </div>
+
+    <script>
+        // Game variables
+        let board = ['', '', '', '', '', '', '', '', ''];
+        let currentPlayer = 'X';
+        let gameActive = true;
+        let gameMode = 'computer'; // 'human' or 'computer'
+        let computerDifficulty = 'easy'; // 'easy', 'medium', 'hard'
+        let scores = { human: 0, computer: 0, draw: 0 };
+
+        // Initialize game
+        function initGame() {
+            createBoard();
+            loadScores();
+            updateDisplay();
+        }
+
+        // Create board
+        function createBoard() {
+            const boardElement = document.getElementById('board');
+            boardElement.innerHTML = '';
+            
+            for (let i = 0; i < 9; i++) {
+                const cell = document.createElement('button');
+                cell.className = 'cell';
+                cell.onclick = () => makeMove(i);
+                cell.id = `cell-${i}`;
+                boardElement.appendChild(cell);
+            }
+        }
+
+        // Set game mode
+        function setMode(mode) {
+            gameMode = mode;
+            
+            // Update UI
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            const computerOptions = document.getElementById('computer-options');
+            if (mode === 'computer') {
+                computerOptions.classList.add('show');
+            } else {
+                computerOptions.classList.remove('show');
+            }
+            
+            resetGame();
+        }
+
+        // Set computer difficulty
+        function setDifficulty(difficulty) {
+            computerDifficulty = difficulty;
+            document.querySelectorAll('.difficulty-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // Make move
+        function makeMove(index) {
+            if (!gameActive || board[index] !== '') {
+                return;
+            }
+
+            // Player move
+            board[index] = currentPlayer;
+            updateCell(index);
+
+            if (checkWin()) {
+                handleWin();
+                return;
+            }
+
+            if (checkDraw()) {
+                handleDraw();
+                return;
+            }
+
+            // Switch player
+            currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+            updateDisplay();
+
+            // Computer move
+            if (gameMode === 'computer' && currentPlayer === 'O') {
+                setTimeout(makeComputerMove, 500);
+            }
+        }
+
+        // Computer makes move
+        function makeComputerMove() {
+            if (!gameActive) return;
+
+            document.getElementById('status').textContent = '🖥️ Máy đang suy nghĩ...';
+            
+            const move = getComputerMove();
+            if (move !== -1) {
+                setTimeout(() => {
+                    board[move] = 'O';
+                    updateCell(move);
+
+                    if (checkWin()) {
+                        handleWin();
+                        return;
+                    }
+
+                    if (checkDraw()) {
+                        handleDraw();
+                        return;
+                    }
+
+                    currentPlayer = 'X';
+                    updateDisplay();
+                }, 300);
+            }
+        }
+
+        // Get computer move based on difficulty
+        function getComputerMove() {
+            const availableMoves = [];
+            for (let i = 0; i < 9; i++) {
+                if (board[i] === '') {
+                    availableMoves.push(i);
+                }
+            }
+
+            if (availableMoves.length === 0) return -1;
+
+            // Easy: Random
+            if (computerDifficulty === 'easy') {
+                return availableMoves[Math.floor(Math.random() * availableMoves.length)];
+            }
+
+            // Medium: Defensive (block player wins)
+            if (computerDifficulty === 'medium') {
+                // Check if player can win
+                for (const move of availableMoves) {
+                    board[move] = 'X';
+                    if (checkWinForPlayer('X')) {
+                        board[move] = '';
+                        return move; // Block player
+                    }
+                    board[move] = '';
+                }
+                // Random if no block needed
+                return availableMoves[Math.floor(Math.random() * availableMoves.length)];
+            }
+
+            // Hard: Aggressive (win first, then block)
+            if (computerDifficulty === 'hard') {
+                // Check if computer can win
+                for (const move of availableMoves) {
+                    board[move] = 'O';
+                    if (checkWinForPlayer('O')) {
+                        board[move] = '';
+                        return move; // Win immediately
+                    }
+                    board[move] = '';
+                }
+
+                // Check if player can win (block)
+                for (const move of availableMoves) {
+                    board[move] = 'X';
+                    if (checkWinForPlayer('X')) {
+                        board[move] = '';
+                        return move; // Block player
+                    }
+                    board[move] = '';
+                }
+
+                // Prefer center
+                if (board[4] === '') return 4;
+
+                // Prefer corners
+                const corners = [0, 2, 6, 8];
+                for (const corner of corners) {
+                    if (board[corner] === '') return corner;
+                }
+
+                // Random
+                return availableMoves[Math.floor(Math.random() * availableMoves.length)];
+            }
+
+            return availableMoves[0];
+        }
+
+        // Check win for specific player
+        function checkWinForPlayer(player) {
+            const winPatterns = [
+                [0, 1, 2], [3, 4, 5], [6, 7, 8], // rows
+                [0, 3, 6], [1, 4, 7], [2, 5, 8], // columns
+                [0, 4, 8], [2, 4, 6] // diagonals
+            ];
+
+            return winPatterns.some(pattern => 
+                pattern.every(index => board[index] === player)
+            );
+        }
+
+        // Update cell display
+        function updateCell(index) {
+            const cell = document.getElementById(`cell-${index}`);
+            cell.textContent = board[index];
+            cell.className = `cell ${board[index].toLowerCase()}`;
+            cell.disabled = true;
+        }
+
+        // Update display
+        function updateDisplay() {
+            const playerText = gameMode === 'computer' ? 
+                (currentPlayer === 'X' ? 'X (Người chơi)' : 'O (Máy)') :
+                (currentPlayer === 'X' ? 'X' : 'O');
+            
+            document.getElementById('current-player').textContent = playerText;
+            document.getElementById('status').textContent = 'Chọn ô để đi!';
+        }
+
+        // Check win
+        function checkWin() {
+            return checkWinForPlayer(currentPlayer);
+        }
+
+        // Check draw
+        function checkDraw() {
+            return board.every(cell => cell !== '');
+        }
+
+        // Handle win
+        function handleWin() {
+            gameActive = false;
+            const winner = gameMode === 'computer' ? 
+                (currentPlayer === 'X' ? 'Người chơi' : 'Máy') : 
+                `Người chơi ${currentPlayer}`;
+            
+            document.getElementById('status').textContent = `🎉 ${winner} thắng!`;
+            document.getElementById('status').className = 'status winner';
+            
+            if (gameMode === 'computer') {
+                if (currentPlayer === 'X') {
+                    scores.human++;
+                } else {
+                    scores.computer++;
+                }
+            }
+            
+            updateScores();
+            disableAllCells();
+        }
+
+        // Handle draw
+        function handleDraw() {
+            gameActive = false;
+            document.getElementById('status').textContent = '🤝 Hòa!';
+            scores.draw++;
+            updateScores();
+        }
+
+        // Disable all cells
+        function disableAllCells() {
+            document.querySelectorAll('.cell').forEach(cell => {
+                cell.disabled = true;
+            });
+        }
+
+        // Reset game
+        function resetGame() {
+            board = ['', '', '', '', '', '', '', '', ''];
+            currentPlayer = 'X';
+            gameActive = true;
+            createBoard();
+            updateDisplay();
+            document.getElementById('status').textContent = 'Chọn ô để bắt đầu chơi!';
+            document.getElementById('status').className = 'status';
+        }
+
+        // Update scores
+        function updateScores() {
+            document.getElementById('score-human').textContent = scores.human;
+            document.getElementById('score-computer').textContent = scores.computer;
+            document.getElementById('score-draw').textContent = scores.draw;
+            saveScores();
+        }
+
+        // Reset scores
+        function resetScore() {
+            if (confirm('Bạn có chắc muốn reset điểm số?')) {
+                scores = { human: 0, computer: 0, draw: 0 };
+                updateScores();
+            }
+        }
+
+        // Save scores
+        function saveScores() {
+            try {
+                localStorage.setItem('caroSimpleScores', JSON.stringify(scores));
+            } catch (e) {
+                console.log('Cannot save scores');
+            }
+        }
+
+        // Load scores
+        function loadScores() {
+            try {
+                const saved = localStorage.getItem('caroSimpleScores');
+                if (saved) {
+                    scores = JSON.parse(saved);
+                }
+            } catch (e) {
+                console.log('Cannot load scores');
+            }
+            updateScores();
+        }
+
+        // Initialize when page loads
+        window.onload = initGame;
+    </script>
+</body>
+</html>
